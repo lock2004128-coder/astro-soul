@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星·魂 — 星盘人格解读</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0e1a;--gold:#c9a84c;--gold2:#e8c97a;--muted:#8fa3c0;
+  --text:#e8ecf5;--card:rgba(255,255,255,0.04);--border:rgba(201,168,76,0.2);
+}
+html,body{min-height:100vh;background:var(--ink);color:var(--text);font-family:'Noto Serif SC',serif}
+canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:2rem 1.25rem 5rem}
+
+.logo{text-align:center;padding:2rem 0 2.5rem}
+.logo-title{font-family:'Cinzel',serif;font-size:1.6rem;letter-spacing:0.18em;color:var(--gold2);margin-bottom:0.4rem}
+.logo-sub{font-size:0.72rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase}
+
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp 0.5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.label{font-size:0.68rem;letter-spacing:0.22em;color:var(--gold);text-transform:uppercase;margin-bottom:0.6rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1rem;backdrop-filter:blur(6px)}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem}
+.fg{display:flex;flex-direction:column;gap:0.35rem}
+.fg.full{grid-column:1/-1}
+label{font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase}
+input,select{background:rgba(255,255,255,0.05);border:1px solid rgba(201,168,76,0.22);border-radius:8px;padding:0.65rem 0.85rem;color:var(--text);font-family:'Noto Serif SC',serif;font-size:0.9rem;width:100%;outline:none;transition:border-color 0.2s;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--gold)}
+input::placeholder{color:rgba(143,163,192,0.5)}
+select option{background:#0f1628}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6)}
+
+.btn{width:100%;padding:0.9rem;background:linear-gradient(135deg,rgba(201,168,76,0.2),rgba(201,168,76,0.08));border:1px solid var(--gold);border-radius:10px;color:var(--gold2);font-family:'Cinzel',serif;font-size:0.95rem;letter-spacing:0.1em;cursor:pointer;transition:all 0.3s;margin-top:0.25rem}
+.btn:hover{background:rgba(201,168,76,0.22);box-shadow:0 0 24px rgba(201,168,76,0.12)}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid rgba(143,163,192,0.25);border-radius:8px;color:var(--muted);font-family:'Noto Serif SC',serif;font-size:0.82rem;padding:0.5rem 1.2rem;cursor:pointer;transition:all 0.2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3.5rem 1rem;gap:1.2rem}
+.ring{width:56px;height:56px;border:1px solid rgba(201,168,76,0.15);border-top:1px solid var(--gold);border-radius:50%;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:0.78rem;letter-spacing:0.2em;color:var(--muted)}
+
+.report-head{text-align:center;margin-bottom:1.5rem}
+.r-name{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold2);margin-bottom:0.3rem}
+.r-info{font-size:0.75rem;color:var(--muted);letter-spacing:0.08em}
+
+.trinity{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.65rem;margin-bottom:1rem}
+.tri{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 0.75rem;text-align:center}
+.tri-sym{font-size:1.5rem;margin-bottom:0.35rem}
+.tri-lbl{font-size:0.62rem;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;margin-bottom:0.25rem}
+.tri-val{font-size:0.9rem;color:var(--gold2)}
+
+.theme{border-left:2px solid var(--gold);padding:0.7rem 1rem;margin-bottom:0.7rem;background:rgba(201,168,76,0.03);border-radius:0 8px 8px 0}
+.theme-t{font-size:0.75rem;color:var(--gold);margin-bottom:0.25rem;letter-spacing:0.07em}
+.theme-b{font-size:0.86rem;color:var(--text);line-height:1.75;font-weight:300}
+
+.report-body{font-size:0.88rem;line-height:1.9;color:var(--text);font-weight:300}
+.report-body p{margin-bottom:0.75rem}
+
+.chat-wrap{display:flex;flex-direction:column;gap:0.65rem;max-height:360px;overflow-y:auto;margin-bottom:0.75rem;padding-right:0.2rem}
+.chat-wrap::-webkit-scrollbar{width:2px}
+.chat-wrap::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.25);border-radius:2px}
+.msg{padding:0.8rem 1rem;border-radius:12px;font-size:0.86rem;line-height:1.75;max-width:88%}
+.msg.user{background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);margin-left:auto;color:var(--gold2);border-radius:12px 12px 4px 12px;text-align:right}
+.msg.ai{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:var(--text);border-radius:12px 12px 12px 4px}
+.msg.typing{opacity:0.6}
+
+.sq-wrap{display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.75rem}
+.sq{background:transparent;border:1px solid rgba(143,163,192,0.22);border-radius:20px;color:var(--muted);font-size:0.72rem;padding:0.3rem 0.7rem;cursor:pointer;font-family:'Noto Serif SC',serif;transition:all 0.2s}
+.sq:hover{border-color:var(--gold);color:var(--gold)}
+
+.chat-row{display:flex;gap:0.5rem}
+.chat-row input{flex:1}
+.send-btn{background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);border-radius:8px;color:var(--gold);padding:0.65rem 0.9rem;cursor:pointer;font-size:0.82rem;white-space:nowrap;transition:all 0.2s;font-family:'Noto Serif SC',serif}
+.send-btn:hover{background:rgba(201,168,76,0.22)}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:1.25rem 0}
+.center{text-align:center}
+.tip{font-size:0.7rem;color:var(--muted);text-align:center;line-height:1.7;margin-top:0.75rem}
+
+.error-msg{background:rgba(200,50,50,0.1);border:1px solid rgba(200,50,50,0.3);border-radius:8px;padding:0.75rem 1rem;font-size:0.82rem;color:#f08080;margin-bottom:0.75rem}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="app">
+  <div class="logo">
+    <div class="logo-title">星 · 魂</div>
+    <div class="logo-sub">Astro Soul · 星盘人格深度解读</div>
+  </div>
+
+  <!-- 表单页 -->
+  <div class="screen active" id="s-form">
+    <div class="label">输入你的出生信息</div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="fg"><label>出生日期</label><input type="date" id="f-date"></div>
+        <div class="fg"><label>出生时间</label><input type="time" id="f-time"></div>
+        <div class="fg full"><label>出生城市</label><input type="text" id="f-place" placeholder="例如：上海、北京、成都"></div>
+        <div class="fg full"><label>你的名字或昵称</label><input type="text" id="f-name" placeholder="如何称呼你？"></div>
+        <div class="fg full">
+          <label>当前最想探索的人生课题</label>
+          <select id="f-topic">
+            <option value="">请选择（可不填）</option>
+            <option value="自我认知">自我认知——我究竟是谁？</option>
+            <option value="亲密关系">亲密关系——爱与被爱的模式</option>
+            <option value="事业方向">事业方向——我该走什么路？</option>
+            <option value="家庭与根源">家庭与根源——原生家庭的影响</option>
+            <option value="内在恐惧">内在恐惧——土星课题与成长</option>
+            <option value="人生使命">人生使命——我为何而来？</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="btn-gen" onclick="startGenerate()">解读我的星盘 ✦</button>
+    </div>
+    <p class="tip">出生时间影响上升星座，越精确越好<br>时间不确定可填大致时间，解读仍有参考价值</p>
+  </div>
+
+  <!-- 加载页 -->
+  <div class="screen" id="s-loading">
+    <div class="card">
+      <div class="loading-wrap">
+        <div class="ring"></div>
+        <div class="loading-text" id="loading-text">正在推算星盘位置…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 报告页 -->
+  <div class="screen" id="s-report">
+    <div class="report-head">
+      <div class="label" style="text-align:center">你的星盘解读</div>
+      <div class="r-name" id="r-name"></div>
+      <div class="r-info" id="r-info"></div>
+    </div>
+    <div class="trinity" id="r-trinity"></div>
+    <div class="card">
+      <div class="label">核心人格主题</div>
+      <div id="r-themes"></div>
+    </div>
+    <div class="card">
+      <div class="label">综合解读</div>
+      <div class="report-body" id="r-main"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="label">深度对话——继续探索</div>
+    <div class="card">
+      <div class="chat-wrap" id="chat-wrap"></div>
+      <div class="sq-wrap" id="sq-wrap"></div>
+      <div class="chat-row">
+        <input type="text" id="chat-input" placeholder="问关于你的星盘或人生课题…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="send-btn" onclick="sendChat()">发送</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="center"><button class="btn-ghost" onclick="restart()">← 重新解读</button></div>
+  </div>
+</div>
+
+<script>
+// 星空背景
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let W,H,stars=[];
+  function resize(){
+    W=c.width=window.innerWidth;H=c.height=window.innerHeight;
+    stars=Array.from({length:180},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.1+0.2,a:Math.random(),da:(Math.random()-0.5)*0.004}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a=Math.max(0.05,Math.min(1,s.a+s.da));
+      if(s.a<=0.05||s.a>=1)s.da*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(232,201,122,${s.a*0.55})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();window.addEventListener('resize',resize);draw();
+})();
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// 星座计算
+function getSun(m,d){
+  const s=[[1,20,'摩羯座'],[2,19,'水瓶座'],[3,20,'双鱼座'],[4,20,'白羊座'],[5,21,'金牛座'],[6,21,'双子座'],[7,23,'巨蟹座'],[8,23,'狮子座'],[9,23,'处女座'],[10,23,'天秤座'],[11,22,'天蝎座'],[12,22,'射手座'],[12,31,'摩羯座']];
+  for(let[mm,dd,n]of s)if(m<mm||(m===mm&&d<=dd))return n;
+  return '摩羯座';
+}
+function getMoon(date){
+  const signs=['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+  const diff=Math.floor((date-new Date('2000-01-01'))/(864e5));
+  return signs[((Math.floor(diff/2.5)%12)+12)%12];
+}
+function getAsc(h){
+  const signs=['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'];
+  return signs[Math.floor(((h+6)%24)/2)];
+}
+const sym={'白羊座':'♈','金牛座':'♉','双子座':'♊','巨蟹座':'♋','狮子座':'♌','处女座':'♍','天秤座':'♎','天蝎座':'♏','射手座':'♐','摩羯座':'♑','水瓶座':'♒','双鱼座':'♓'};
+
+let userData={}, reportCtx='', chatHistory=[];
+
+async function callAPI(messages, system){
+  const res=await fetch('/api/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({messages, system})
+  });
+  const data=await res.json();
+  if(data.error) throw new Error(data.error);
+  return data.content;
+}
+
+async function startGenerate(){
+  const date=document.getElementById('f-date').value;
+  const time=document.getElementById('f-time').value;
+  const place=document.getElementById('f-place').value||'中国';
+  const name=document.getElementById('f-name').value||'你';
+  const topic=document.getElementById('f-topic').value;
+  if(!date){alert('请填写出生日期');return;}
+
+  const bd=new Date(date);
+  const m=bd.getMonth()+1,d=bd.getDate();
+  const h=time?parseInt(time.split(':')[0]):12;
+  const sun=getSun(m,d),moon=getMoon(bd),asc=getAsc(h);
+  userData={name,date,time:time||'未知',place,topic,sun,moon,asc};
+  chatHistory=[];
+
+  show('s-loading');
+  const tips=['正在推算星盘位置…','解析行星配置…','寻找你的核心主题…','整合人格图谱…'];
+  let ti=0;
+  const lt=setInterval(()=>{document.getElementById('loading-text').textContent=tips[++ti%tips.length];},1800);
+
+  const topicLine=topic?`\n用户当前最关注的人生课题：${topic}，请在报告中重点展开。`:'';
+  const prompt=`请为以下用户生成星盘人格解读报告。
+
+用户信息：姓名${name}，出生${date} ${time||'时间未知'}，地点${place}，太阳${sun}，月亮${moon}，上升${asc}。${topicLine}
+
+严格按照以下JSON格式输出，不输出任何JSON之外的内容：
+{"themes":[{"title":"主题名（6字内）","body":"90-120字深度解析，温暖有洞察力"},{"title":"...","body":"..."},{"title":"...","body":"..."}],"main":"220-280字综合解读，将三大星座整合成关于这个人的完整叙事，语言流畅有文学感，如有选择课题则自然融入","suggested_questions":["问题1（15字内）","问题2","问题3","问题4"]}
+
+三个主题分别聚焦：①核心自我与人格张力 ②情感模式与关系风格 ③人生课题与成长方向。语气温暖而有深度，避免宿命论表达，多用"你有倾向""这为你带来"等。只输出纯JSON。`;
+
+  try{
+    const raw=await callAPI([{role:'user',content:prompt}]);
+    clearInterval(lt);
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    reportCtx=`用户${name}，太阳${sun}，月亮${moon}，上升${asc}，出生地${place}。主题：${parsed.themes.map(t=>t.title+':'+t.body).join('|')}。综合：${parsed.main}`;
+    renderReport(parsed);
+    show('s-report');
+  }catch(e){
+    clearInterval(lt);
+    show('s-form');
+    alert('解读出现问题，请稍后重试。错误：'+e.message);
+  }
+}
+
+function renderReport(data){
+  document.getElementById('r-name').textContent=userData.name+' 的星盘';
+  document.getElementById('r-info').textContent=`${userData.date} · ${userData.time} · ${userData.place}`;
+  document.getElementById('r-trinity').innerHTML=[
+    {l:'太阳星座',v:userData.sun},{l:'月亮星座',v:userData.moon},{l:'上升星座',v:userData.asc}
+  ].map(x=>`<div class="tri"><div class="tri-sym">${sym[x.v]||'✦'}</div><div class="tri-lbl">${x.l}</div><div class="tri-val">${x.v}</div></div>`).join('');
+  document.getElementById('r-themes').innerHTML=data.themes.map(t=>`<div class="theme"><div class="theme-t">✦ ${t.title}</div><div class="theme-b">${t.body}</div></div>`).join('');
+  document.getElementById('r-main').innerHTML=data.main.split('\n').filter(p=>p.trim()).map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('sq-wrap').innerHTML=(data.suggested_questions||[]).map(q=>`<button class="sq" onclick="askQ('${q.replace(/'/g,"\\'")}')">「${q}」</button>`).join('');
+  document.getElementById('chat-wrap').innerHTML=`<div class="msg ai">报告已生成 ✦ 你可以继续提问，深入探索任何感兴趣的方向，或点击下方建议问题。</div>`;
+}
+
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const q=input.value.trim();
+  if(!q)return;
+  input.value='';
+  await askQ(q);
+}
+
+async function askQ(q){
+  const wrap=document.getElementById('chat-wrap');
+  wrap.innerHTML+=`<div class="msg user">${q}</div>`;
+  const typingId='t'+Date.now();
+  wrap.innerHTML+=`<div class="msg ai typing" id="${typingId}">…</div>`;
+  wrap.scrollTop=wrap.scrollHeight;
+
+  chatHistory.push({role:'user',content:q});
+
+  const system=`你是一位心理占星师，正在为用户进行深度星盘对话咨询。背景：${reportCtx}。请用150-220字回答，结合用户具体星盘配置，语气温暖有洞察力，可适当反问引导深入思考。`;
+
+  try{
+    const reply=await callAPI(chatHistory, system);
+    chatHistory.push({role:'assistant',content:reply});
+    const el=document.getElementById(typingId);
+    if(el){el.textContent=reply;el.classList.remove('typing');}
+  }catch(e){
+    const el=document.getElementById(typingId);
+    if(el){el.textContent='抱歉，响应出现问题，请稍后再试。';el.classList.remove('typing');}
+  }
+  wrap.scrollTop=wrap.scrollHeight;
+}
+
+function restart(){
+  chatHistory=[];reportCtx='';userData={};
+  show('s-form');
+}
+</script>
+</body>
+</html>
